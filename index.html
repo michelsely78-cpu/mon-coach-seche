@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mon Coach Sèche"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest">
+<title>Mon Coach Sèche</title>
+<style>
+:root{--bg:#0b1220;--panel:#151f31;--panel2:#1d2a40;--txt:#f5f7fb;--muted:#a9b5c8;--green:#57d49a;--blue:#77a9ff;--line:#2b3a52}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#111d30,var(--bg) 42%);color:var(--txt);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+header{padding:24px 18px 12px;max-width:760px;margin:auto}h1{font-size:27px;margin:0 0 5px}h2{font-size:21px;margin:8px 0 14px}h3{font-size:16px;margin:0 0 7px}.sub,.muted{color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:8px 14px 28px}.hero,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:10px 0}
+.hero{background:linear-gradient(130deg,#18364a,#18243a)}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.stat{background:#ffffff0d;border-radius:13px;padding:12px}.stat b{display:block;font-size:23px;margin-top:4px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d1728f5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:6px 3px;min-width:58px}nav button.active{color:var(--green)}nav span{display:block;font-size:20px;margin-bottom:3px}
+button,.btn{border:0;border-radius:12px;padding:11px 14px;background:var(--green);color:#082116;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}button.small{padding:8px 11px}
+select,input{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:11px;font-size:15px;width:100%;margin:5px 0 12px}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.meal,.exercise{border-top:1px solid var(--line);padding:13px 0}.setlist{display:grid;gap:7px;margin:10px 0}.setrow{display:grid;grid-template-columns:52px 1fr 74px;gap:8px;align-items:center;background:#ffffff08;padding:8px;border-radius:10px}.setrow input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}.gymtools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.gymtools button{flex:1;min-width:120px}.meal:first-child,.exercise:first-child{border-top:0}
+.kcal{color:var(--green);font-weight:700;font-size:13px}.pill{display:inline-block;background:#244737;color:#a8f0ce;border-radius:20px;padding:5px 9px;font-size:11px}
+.check{width:21px;height:21px;accent-color:var(--green)}.mealhead,.exhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.timer{font-size:40px;font-variant-numeric:tabular-nums;text-align:center;padding:12px}.bar{height:8px;background:#30415b;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px 5px;border-bottom:1px solid var(--line);text-align:left}
+canvas{width:100%;height:180px;background:#101a2a;border-radius:12px}
+footer{color:var(--muted);font-size:11px;line-height:1.5;padding:12px}
+</style></head><body>
+<header><div class="pill">SANS WHEY • SÈCHE AVANCÉE</div><h1>MON COACH SÈCHE</h1><div class="sub">Alimentation • Musculation • Suivi personnel</div></header>
+<main id="app"></main>
+<nav id="nav">
+<button data-tab="home" class="active"><span>⌂</span>Accueil</button>
+<button data-tab="food"><span>🥗</span>Repas</button>
+<button data-tab="gym"><span>🏋️</span>Muscu</button>
+<button data-tab="track"><span>📈</span>Suivi</button>
+<button data-tab="list"><span>🛒</span>Courses</button>
+</nav>
+<script>
+const DATA = {"meals": {"Lundi": [["Petit-déjeuner", "Skyr 250 g, flocons d’avoine 40 g, banane 100 g, amandes 10 g", 430, 34], ["Déjeuner", "Poulet 160 g, riz 70 g (sec), brocolis 200 g, huile d’olive 5 g", 610, 48], ["Collation", "Fromage blanc 0 % 250 g, pomme 150 g", 210, 20], ["Dîner", "Cabillaud 200 g, pommes de terre 300 g, haricots verts 200 g, huile 10 g", 590, 43]], "Mardi": [["Petit-déjeuner", "2 œufs, pain complet 80 g, skyr 150 g, 1 orange", 470, 35], ["Déjeuner", "Dinde 160 g, pâtes 80 g (sec), courgettes 200 g, huile 5 g", 610, 50], ["Collation", "Fromage blanc 250 g, banane 100 g, amandes 10 g", 280, 22], ["Dîner", "Steak haché 5 % 150 g, pommes de terre 300 g, légumes 200 g", 560, 40]], "Mercredi": [["Petit-déjeuner", "Skyr 250 g, avoine 50 g, fruits rouges 100 g", 390, 34], ["Déjeuner", "Poulet 160 g, pommes de terre 300 g, carottes 200 g, huile 10 g", 590, 49], ["Collation", "2 œufs durs, fromage blanc 150 g, 1 pomme", 300, 24], ["Dîner", "Thon naturel égoutté 150 g, riz 70 g (sec), légumes 200 g, huile 5 g", 600, 43]], "Jeudi": [["Petit-déjeuner", "Fromage blanc 0 % 300 g, avoine 40 g, banane 100 g, noix 10 g", 440, 30], ["Déjeuner", "Dinde 170 g, riz 70 g (sec), brocolis 200 g, huile 5 g", 590, 50], ["Collation", "Skyr 200 g, pomme 150 g", 190, 21], ["Dîner", "Omelette 3 œufs, pommes de terre 250 g, champignons 150 g, salade", 600, 31]], "Vendredi": [["Petit-déjeuner", "Skyr 250 g, avoine 40 g, pomme 150 g, amandes 10 g", 420, 34], ["Déjeuner", "Poulet 160 g, pâtes 80 g (sec), courgettes 200 g, huile 5 g", 610, 50], ["Collation", "Fromage blanc 250 g, banane 100 g", 220, 20], ["Dîner", "Poisson blanc 200 g, pommes de terre 300 g, haricots verts 200 g, huile 10 g", 590, 43]], "Samedi": [["Petit-déjeuner", "3 œufs, pain complet 70 g, skyr 150 g", 480, 39], ["Déjeuner", "Steak haché 5 % 150 g, riz 70 g (sec), légumes 200 g", 600, 40], ["Collation", "Skyr 250 g, banane 100 g", 240, 28], ["Dîner", "Poulet 160 g, pommes de terre 300 g, légumes 200 g, huile 10 g", 590, 49]], "Dimanche": [["Petit-déjeuner", "Fromage blanc 0 % 250 g, avoine 50 g, banane 100 g, amandes 10 g", 440, 30], ["Déjeuner", "Poulet 160 g, riz 70 g (sec), légumes 200 g, huile 5 g", 590, 48], ["Collation", "Skyr 200 g, pomme 150 g", 190, 21], ["Dîner", "Dinde 170 g, pommes de terre 300 g, légumes 200 g, huile 10 g", 590, 49]]}, "workouts": {"Jour 1 — Haut du corps": {"cardio": "Tapis incliné : 40–50 min • 4,5–5,5 km/h • inclinaison 6–12 %", "exercises": [["Développé couché barre", "4 × 6–8", 120], ["Développé incliné haltères", "3 × 8–12", 90], ["Tirage horizontal poulie", "4 × 8–12", 90], ["Tirage vertical poitrine", "3 × 10–12", 75], ["Développé épaules machine", "3 × 8–10", 90], ["Élévations latérales", "3 × 15–20", 45], ["Extension triceps poulie", "3 × 12–15", 45], ["Curl biceps haltères", "3 × 10–12", 60]]}, "Jour 2 — Jambes & abdominaux": {"cardio": "Vélo ou elliptique : 30–40 min • 5 min faciles, 20–25 min modérées, 5–10 min faciles", "exercises": [["Presse à cuisses", "4 × 8–12", 120], ["Squat guidé ou squat barre", "3 × 6–10", 120], ["Soulevé de terre roumain", "3 × 8–10", 120], ["Leg curl assis", "3 × 10–15", 75], ["Extension quadriceps", "3 × 12–15", 60], ["Mollets à la presse", "4 × 12–20", 45], ["Crunch à la poulie", "3 × 12–15", 45], ["Gainage", "3 × 45–60 s", 45]]}, "Jour 3 — Full body & cardio": {"cardio": "Tapis incliné : 45–60 min • 4,5–5,5 km/h • inclinaison 5–10 %. Si fatigue : 30–40 min faciles.", "exercises": [["Développé incliné machine", "3 × 8–12", 90], ["Tirage vertical", "3 × 8–12", 75], ["Presse à cuisses", "3 × 10–12", 90], ["Rowing poitrine appuyée", "3 × 10–12", 75], ["Hip thrust machine", "3 × 10–12", 90], ["Élévations latérales", "3 × 15–20", 45], ["Curl biceps poulie", "3 × 12–15", 45], ["Extension triceps corde", "3 × 12–15", 45]]}}, "shopping": {"Viandes, poissons et œufs": ["Poulet", "Dinde", "Steak haché 5 %", "Cabillaud / poisson blanc", "Thon au naturel", "Œufs"], "Produits laitiers": ["Skyr nature", "Fromage blanc 0 %"], "Féculents": ["Flocons d’avoine", "Riz", "Pâtes", "Pommes de terre", "Pain complet"], "Légumes": ["Brocolis", "Haricots verts", "Courgettes", "Carottes", "Champignons", "Salade", "Légumes variés"], "Fruits": ["Bananes", "Pommes", "Oranges", "Fruits rouges"], "Épicerie": ["Amandes / noix", "Huile d’olive", "Épices", "Sauce tomate"]}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state=JSON.parse(localStorage.getItem('coachSeche')||'{}');
+state.mealsDone ||= {}; state.exerciseDone ||= {}; state.setDone ||= {}; state.weights ||= []; state.shoppingDone ||= {}; state.loads ||= {}; state.rests ||= {};
+state.tab ||= 'home'; state.day ||= new Intl.DateTimeFormat('fr-FR',{weekday:'long'}).format(new Date()).replace(/^./,c=>c.toUpperCase());
+if(!DATA.meals[state.day]) state.day='Lundi';
+state.workout ||= Object.keys(DATA.workouts)[0];
+let timerInt=null,timerLeft=0;
+function save(){localStorage.setItem('coachSeche',JSON.stringify(state))}
+function setTab(t){state.tab=t;save();render()}
+$('#nav').addEventListener('click',e=>{let b=e.target.closest('button[data-tab]');if(b)setTab(b.dataset.tab)});
+function mealTotals(day){return DATA.meals[day].reduce((a,m)=>[a[0]+m[2],a[1]+m[3]],[0,0])}
+function render(){
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===state.tab));
+let app=$('#app');
+if(state.tab==='home'){
+let [k,p]=mealTotals(state.day),last=state.weights.at(-1);
+app.innerHTML=`<section class="hero"><h2>Bonjour ! On avance.</h2><div class="sub">Ton plan de sèche • objectif alimentaire indicatif 1 950 kcal/jour</div><div class="stats">
+<div class="stat"><span class="sub">Calories prévues aujourd’hui</span><b>${k} kcal</b></div><div class="stat"><span class="sub">Protéines prévues</span><b>${p} g</b></div>
+<div class="stat"><span class="sub">Dernier poids saisi</span><b>${last?last.weight+' kg':'À renseigner'}</b></div><div class="stat"><span class="sub">Tour de ventre</span><b>${last?last.waist+' cm':'À renseigner'}</b></div></div></section>
+<section class="card"><h3>Ta semaine d’entraînement</h3><p> lundi : haut du corps<br> mercredi : jambes & abdominaux<br> vendredi : full body</p><p class="muted">Les autres jours : récupération, marche tranquille ou mobilité.</p><button onclick="setTab('gym')">Ouvrir ma séance</button></section>
+<section class="card"><h3>À faire aujourd’hui</h3><p class="muted">Coche tes repas au fur et à mesure et enregistre ton poids une fois par semaine.</p><button onclick="setTab('food')">Voir mes repas</button> <button class="secondary" onclick="setTab('track')">Mon suivi</button></section>`;
+}
+if(state.tab==='food'){
+let d=state.day,[k,p]=mealTotals(d),done=state.mealsDone[d]||[];
+app.innerHTML=`<h2>Mon alimentation</h2><label class="muted">Choisir le jour</label><select id="day">${Object.keys(DATA.meals).map(x=>`<option ${x===d?'selected':''}>${x}</option>`).join('')}</select>
+<section class="card"><div class="stats"><div class="stat"><span class="sub">Calories prévues</span><b>${k} kcal</b></div><div class="stat"><span class="sub">Protéines</span><b>${p} g</b></div></div><p class="muted">Cible : environ 1 950 kcal. Les journées plus basses ont des compléments indiqués dans ton planning original.</p></section>
+<section class="card">${DATA.meals[d].map((m,i)=>`<div class="meal"><div class="mealhead"><h3>${m[0]}</h3><input class="check" type="checkbox" data-meal="${i}" ${done.includes(i)?'checked':''}></div><p>${esc(m[1])}</p><div class="kcal">${m[2]} kcal • ${m[3]} g protéines</div></div>`).join('')}</section>
+<p class="muted">Riz, pâtes et avoine pesés secs ; viandes et poissons pesés crus. Pommes de terre à l’Air Fryer, selon ton planning.</p>`;
+$('#day').onchange=e=>{state.day=e.target.value;save();render()};
+app.querySelectorAll('[data-meal]').forEach(c=>c.onchange=()=>{let a=state.mealsDone[d]||[];state.mealsDone[d]=c.checked?[...a,+c.dataset.meal]:a.filter(x=>x!==+c.dataset.meal);save()});
+}
+if(state.tab==='gym'){
+let w=DATA.workouts[state.workout];
+app.innerHTML=`<h2>Mon programme musculation</h2><select id="workout">${Object.keys(DATA.workouts).map(x=>`<option ${x===state.workout?'selected':''}>${x}</option>`).join('')}</select>
+<section class="card"><div class="pill">SÉRIES DÉTAILLÉES</div><p class="muted">Coche chaque série après l’avoir terminée. Les répétitions cibles et les charges restent modifiables.</p>
+${w.exercises.map((e,i)=>{const match=e[1].match(/(\d+)\s*×\s*(\d+)(?:\s*[–-]\s*(\d+))?/);const count=match?Number(match[1]):3,low=match?Number(match[2]):10,high=match&&match[3]?Number(match[3]):low;const key=state.workout+'_'+i,done=state.setDone[key]||[];return `<div class="exercise"><div class="exhead"><div><h3>${i+1}. ${e[0]}</h3><b>${count} séries • ${low===high?low:low+'–'+high} répétitions</b><div class="muted">Repos après chaque série : ${state.rests[key]??e[2]} s</div></div></div>
+<div class="row"><input aria-label="Charge en kg" placeholder="Charge (kg)" type="number" step="0.5" data-load="${i}" value="${esc(state.loads[key]||'')}"><input aria-label="Repos en secondes" title="Modifier le repos en secondes" type="number" min="1" max="3600" step="5" data-rest="${i}" value="${esc(state.rests[key]??e[2])}"><button class="secondary small" onclick="startExerciseTimer(${i},${e[2]})">Repos</button></div>
+<div class="setlist">${Array.from({length:count},(_,j)=>`<div class="setrow"><label>Série ${j+1}</label><label>${low===high?low:low+'–'+high} reps</label><input type="checkbox" aria-label="Série ${j+1} terminée" data-set="${i}_${j}" ${done.includes(j)?'checked':''}></div>`).join('')}</div></div>`}).join('')}</section>
+<section class="card"><h3>Cardio</h3><p>${w.cardio}</p><p class="muted">Les dépenses caloriques sont variables et ne peuvent pas être garanties.</p></section>
+<section class="card"><h3>⏱️ Chronomètre de repos</h3><div class="timer" id="timer">00:00</div><div class="bar"><i id="timerbar" style="width:0%"></i></div><div class="gymtools"><button onclick="startTimer(90)">Démarrer 90 s</button><button class="secondary" onclick="stopTimer()">Arrêter</button></div><p class="muted" id="timerstatus">Le bip sonnera à la fin du repos, même si la musique joue au premier plan.</p></section>`;
+$('#workout').onchange=e=>{state.workout=e.target.value;save();render()};
+app.querySelectorAll('[data-set]').forEach(c=>c.onchange=()=>{let [i,j]=c.dataset.set.split('_').map(Number),key=state.workout+'_'+i,a=state.setDone[key]||[];state.setDone[key]=c.checked?[...a,j]:a.filter(x=>x!==j);save()});
+app.querySelectorAll('[data-load]').forEach(c=>c.onchange=()=>{state.loads[state.workout+'_'+c.dataset.load]=c.value;save()});
+app.querySelectorAll('[data-rest]').forEach(c=>c.onchange=()=>{let n=Number(c.value);if(!Number.isFinite(n)||n<1||n>3600){alert('Choisis un repos entre 1 et 3600 secondes.');c.value=state.rests[state.workout+'_'+c.dataset.rest]??w.exercises[+c.dataset.rest][2];return}state.rests[state.workout+'_'+c.dataset.rest]=Math.round(n);c.value=Math.round(n);save()});
+requestWakeLock();
+}
+if(state.tab==='track'){
+let last=state.weights.at(-1);
+app.innerHTML=`<h2>Mon suivi physique</h2><section class="card"><h3>Ajouter une mesure</h3><label class="muted">Date</label><input id="wdate" type="date" value="${new Date().toISOString().slice(0,10)}"><div class="row"><div><label class="muted">Poids (kg)</label><input id="weight" type="number" step=".1" placeholder="88.8"></div><div><label class="muted">Tour de ventre (cm)</label><input id="waist" type="number" step=".5" placeholder="104"></div></div><button id="saveWeight">Enregistrer</button></section>
+<section class="card"><h3>Historique du poids</h3>${state.weights.length?'<canvas id="chart" width="650" height="220"></canvas>':'<p class="muted">Aucune mesure enregistrée pour le moment.</p>'}</section>
+<section class="card"><h3>Mes dernières mesures</h3>${state.weights.slice().reverse().map(x=>`<p>${x.date} — <b>${x.weight} kg</b> — ventre ${x.waist} cm</p>`).join('')||'<p class="muted">Ajoute ta première mesure.</p>'}</section>
+<p class="muted">Conseil : pèse-toi dans des conditions comparables et regarde la tendance sur plusieurs semaines, pas une seule pesée.</p>`;
+$('#saveWeight').onclick=()=>{let weight=Number($('#weight').value),waist=Number($('#waist').value);if(!weight||!waist){alert('Renseigne le poids et le tour de ventre.');return}state.weights.push({date:$('#wdate').value,weight,waist});state.weights.sort((a,b)=>a.date.localeCompare(b.date));save();render()};
+if(state.weights.length)drawChart();
+}
+if(state.tab==='list'){
+app.innerHTML=`<h2>Ma liste de courses</h2><p class="muted">À cocher au fur et à mesure des achats. Quantités à adapter selon les portions et les stocks à la maison.</p>${Object.entries(DATA.shopping).map(([cat,items])=>`<section class="card"><h3>${cat}</h3>${items.map((it,i)=>{let key=cat+'_'+i;return `<label class="meal"><input class="check" type="checkbox" data-shop="${esc(key)}" ${state.shoppingDone[key]?'checked':''}> ${it}</label>`}).join('')}</section>`).join('')}<button class="secondary" onclick="state.shoppingDone={};save();render()">Réinitialiser la liste</button>`;
+app.querySelectorAll('[data-shop]').forEach(c=>c.onchange=()=>{state.shoppingDone[c.dataset.shop]=c.checked;save()});
+}
+}
+function drawChart(){let c=$('#chart');if(!c)return;let ctx=c.getContext('2d'),a=state.weights,W=c.width,H=c.height;ctx.clearRect(0,0,W,H);let vals=a.map(x=>x.weight),min=Math.min(...vals)-1,max=Math.max(...vals)+1;if(max===min)max=min+1;ctx.strokeStyle='#57d49a';ctx.lineWidth=4;ctx.beginPath();a.forEach((x,i)=>{let px=35+i*(W-70)/Math.max(1,a.length-1),py=H-30-(x.weight-min)/(max-min)*(H-60);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();a.forEach((x,i)=>{let px=35+i*(W-70)/Math.max(1,a.length-1),py=H-30-(x.weight-min)/(max-min)*(H-60);ctx.fillStyle='#77a9ff';ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);ctx.fill()});ctx.fillStyle='#a9b5c8';ctx.font='14px sans-serif';ctx.fillText(max.toFixed(1)+' kg',5,18);ctx.fillText(min.toFixed(1)+' kg',5,H-8)}
+function startExerciseTimer(i,defaultSeconds){let field=document.querySelector('[data-rest="'+i+'"]');let seconds=field?Number(field.value):defaultSeconds;if(!Number.isFinite(seconds)||seconds<1||seconds>3600){alert('Choisis un repos entre 1 et 3600 secondes.');return}state.rests[state.workout+'_'+i]=Math.round(seconds);save();startTimer(Math.round(seconds))}
+let wakeLock=null,audioCtx=null,timerTotal=0;
+async function requestWakeLock(){try{if('wakeLock' in navigator && document.visibilityState==='visible')wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible' && state.tab==='gym')requestWakeLock()});
+function beep(){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();[0,0.22,0.44].forEach(delay=>{let osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=880;gain.gain.setValueAtTime(0.0001,audioCtx.currentTime+delay);gain.gain.exponentialRampToValueAtTime(0.22,audioCtx.currentTime+delay+0.02);gain.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+delay+0.18);osc.connect(gain);gain.connect(audioCtx.destination);osc.start(audioCtx.currentTime+delay);osc.stop(audioCtx.currentTime+delay+0.2)})}catch(e){}}
+function startTimer(s){clearInterval(timerInt);timerLeft=s;timerTotal=s;requestWakeLock();tick();timerInt=setInterval(()=>{timerLeft--;tick();if(timerLeft<=0){clearInterval(timerInt);beep();if(navigator.vibrate)navigator.vibrate([250,120,250]);let status=$('#timerstatus');if(status)status.textContent='Repos terminé ! Reprends ta série.'}},1000)}
+function tick(){let el=$('#timer');if(el)el.textContent=String(Math.floor(Math.max(0,timerLeft)/60)).padStart(2,'0')+':'+String(Math.max(0,timerLeft)%60).padStart(2,'0');let bar=$('#timerbar');if(bar)bar.style.width=(timerTotal?100*(timerTotal-timerLeft)/timerTotal:0)+'%'}
+function stopTimer(){clearInterval(timerInt);timerLeft=0;timerTotal=0;tick();let status=$('#timerstatus');if(status)status.textContent='Chronomètre arrêté.'}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script></body></html>

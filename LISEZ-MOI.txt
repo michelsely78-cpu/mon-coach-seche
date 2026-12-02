@@ -1,0 +1,8 @@
+MON COACH SÈCHE — INSTALLATION
+
+Application web progressive : index.html, manifest.webmanifest, sw.js et icon.svg.
+Pour l'ajouter à l'écran d'accueil de l'iPhone : publier le dossier sur une adresse HTTPS, ouvrir l'adresse dans Safari, Partager > Sur l'écran d'accueil > Ajouter.
+Les données sont conservées localement dans le navigateur de l'appareil et ne sont pas synchronisées entre appareils.
+
+CHRONOMÈTRE PERSONNALISABLE
+Dans l'onglet Muscu, chaque exercice possède un champ « Repos en secondes ». Modifiez la valeur puis appuyez sur « Démarrer ». Le réglage est mémorisé séparément pour chaque exercice et chaque séance. Valeurs autorisées : 1 à 3600 secondes.
